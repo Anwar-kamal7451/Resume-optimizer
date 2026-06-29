@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>AI Resume Optimizer</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/tabler-icons/2.44.0/tabler-icons.min.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=JetBrains+Mono:wght@400;500&family=Inter:wght@400;500;600&display=swap');
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: #0A0E12;
+            color: #E4E9ED;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            background-image:
+                linear-gradient(rgba(60, 220, 200, 0.04) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(60, 220, 200, 0.04) 1px, transparent 1px);
+            background-size: 36px 36px;
+        }
+
+        .container {
+            max-width: 560px;
+            width: 100%;
+        }
+
+        .eyebrow {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 12px;
+            font-weight: 500;
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+            color: #3DDCC9;
+            margin-bottom: 14px;
+            text-align: center;
+        }
+
+        .eyebrow::before {
+            content: "// ";
+            color: #2A6E66;
+        }
+
+        h1 {
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 36px;
+            font-weight: 700;
+            text-align: center;
+            margin-bottom: 14px;
+            line-height: 1.2;
+            color: #F4F7F8;
+        }
+
+        .subtitle {
+            font-size: 15px;
+            color: #8A98A3;
+            text-align: center;
+            line-height: 1.6;
+            margin-bottom: 36px;
+        }
+
+        .upload-card {
+            background: #11161B;
+            border-radius: 16px;
+            border: 1px solid #1E2A30;
+            padding: 40px 32px;
+            position: relative;
+        }
+
+        .upload-card::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 24px;
+            right: 24px;
+            height: 1px;
+            background: linear-gradient(90deg, transparent, #3DDCC9, transparent);
+        }
+
+        .drop-zone {
+            border: 1px dashed #2A3942;
+            border-radius: 12px;
+            padding: 36px 20px;
+            text-align: center;
+            margin-bottom: 20px;
+            transition: border-color 0.2s, background 0.2s;
+        }
+
+        .drop-zone.has-file {
+            border-color: #3DDCC9;
+            border-style: solid;
+            background: rgba(61, 220, 201, 0.05);
+        }
+
+        .drop-icon {
+            font-size: 26px;
+            color: #3DDCC9;
+            margin-bottom: 12px;
+            display: block;
+        }
+
+        .drop-text {
+            font-size: 14px;
+            font-weight: 500;
+            margin-bottom: 4px;
+            color: #E4E9ED;
+        }
+
+        .drop-subtext {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 11px;
+            color: #5A6B74;
+        }
+
+        input[type="file"] { display: none; }
+
+        .file-label { cursor: pointer; display: block; }
+
+        .filename {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 12px;
+            font-weight: 500;
+            color: #3DDCC9;
+            margin-top: 10px;
+        }
+
+        button {
+            width: 100%;
+            background: #3DDCC9;
+            color: #0A0E12;
+            border: none;
+            border-radius: 10px;
+            padding: 14px;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 13px;
+            font-weight: 500;
+            letter-spacing: 0.04em;
+            text-transform: uppercase;
+            cursor: pointer;
+            transition: box-shadow 0.2s;
+        }
+
+        button:hover {
+            box-shadow: 0 0 0 3px rgba(61, 220, 201, 0.25);
+        }
+
+        .footer-note {
+            text-align: center;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 11px;
+            color: #4A5A63;
+            margin-top: 20px;
+        }
+
+        #loading-overlay {
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 40px 20px;
+        }
+
+        .spinner {
+            width: 36px;
+            height: 36px;
+            border: 3px solid #1E2A30;
+            border-top-color: #3DDCC9;
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+            margin-bottom: 16px;
+        }
+
+        @keyframes spin { to { transform: rotate(360deg); } }
+
+        #loading-text {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 13px;
+            color: #3DDCC9;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="eyebrow">ai_resume_optimizer.exe</div>
+        <h1>Will your resume pass the ATS?</h1>
+        <p class="subtitle">Upload your resume and get an instant ATS compatibility score, category breakdown, and specific improvements — powered by AI.</p>
+
+        <div class="upload-card">
+            <form action="/analyze" method="POST" enctype="multipart/form-data">
+                <label class="file-label" for="resume-input">
+                    <div class="drop-zone" id="drop-zone">
+                        <i class="ti ti-file-upload drop-icon" aria-hidden="true"></i>
+                        <div class="drop-text">Click to upload your resume</div>
+                        <div class="drop-subtext">PDF_ONLY · MAX_5MB</div>
+                        <div class="filename" id="filename-display"></div>
+                    </div>
+                </label>
+                <input type="file" id="resume-input" name="resume" accept=".pdf" required>
+
+                <button type="submit" id="submit-btn">
+                    <span id="btn-text">Run analysis</span>
+                </button>
+            </form>
+
+            <div id="loading-overlay">
+                <div class="spinner"></div>
+                <p id="loading-text">reading_resume...</p>
+            </div>
+        </div>
+
+        <p class="footer-note">your resume is processed securely and never stored.</p>
+    </div>
+
+    <script>
+        const input = document.getElementById('resume-input');
+        const dropZone = document.getElementById('drop-zone');
+        const filenameDisplay = document.getElementById('filename-display');
+        const form = document.querySelector('form');
+        form.addEventListener('submit', (e) => {
+            if (input.files.length === 0) {
+                e.preventDefault();
+                dropZone.style.borderColor = '#E24B4A';
+                filenameDisplay.textContent = 'Please select a file first';
+                filenameDisplay.style.color = '#E24B4A';
+                return;
+            }
+        });
+        const loadingOverlay = document.getElementById('loading-overlay');
+        const loadingText = document.getElementById('loading-text');
+
+        input.addEventListener('change', () => {
+            if (input.files.length > 0) {
+                dropZone.classList.add('has-file');
+                filenameDisplay.textContent = input.files[0].name;
+            }
+        });
+
+        const loadingMessages = [
+            "reading_resume...",
+            "checking_ats_compatibility...",
+            "scoring_achievements...",
+            "finalizing_report..."
+        ];
+
+        form.addEventListener('submit', (e) => {
+            if (input.files.length === 0) {
+                e.preventDefault();
+                dropZone.style.borderColor = '#E24B4A';
+                filenameDisplay.textContent = 'Please select a file first';
+                filenameDisplay.style.color = '#E24B4A';
+                return;
+            }
+
+            document.querySelector('label.file-label').style.display = 'none';
+            document.getElementById('submit-btn').style.display = 'none';
+            loadingOverlay.style.display = 'flex';
+
+            let i = 0;
+            setInterval(() => {
+                i = (i + 1) % loadingMessages.length;
+                loadingText.textContent = loadingMessages[i];
+            }, 1800);
+        });
+    </script>
+</body>
+</html>
